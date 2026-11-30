@@ -5,7 +5,7 @@ umask 077
 
 usage() {
     cat <<'HELP'
-bash install.sh [--version v0.4.1] [--non-interactive]
+bash install.sh [--version v0.4.2-rc.2] [--non-interactive]
                 [--config FILE | --api-host URL --node-id ID --api-key KEY]
 
 Root privileges and Linux with systemd/journald are required. First-time setup
@@ -20,7 +20,7 @@ die() { printf 'forestnode: %s\n' "$*" >&2; exit 1; }
 say() { printf 'forestnode: %s\n' "$*"; }
 require_value() { [[ $# -ge 2 && -n $2 ]] || die "missing value for $1"; }
 
-version=0.4.1
+version=0.4.2-rc.2
 source_config=''
 panel_host=${FORESTNODE_API_HOST:-}
 node_id=${FORESTNODE_NODE_ID:-}
@@ -40,7 +40,7 @@ while (($#)); do
         *) die 'unknown option; see --help' ;;
     esac
 done
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'invalid release version'
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || die 'invalid release version'
 [[ $EUID == 0 ]] || die 'run the installer as root'
 [[ $(uname -s) == Linux && -d /run/systemd/system ]] || die 'this installer requires booted Linux with systemd'
 case "$(uname -m)" in

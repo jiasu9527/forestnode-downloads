@@ -25,13 +25,13 @@ curl -fsSL --retry 3 https://raw.githubusercontent.com/jiasu9527/forestnode-down
 安装器会自动检测架构，下载对应的压缩包和同版本的校验清单，并验证 SHA-256。手动核验时，把安装包和该版本的 `SHA256SUMS` 文件放在同一目录。例如，验证本标签的安装包可执行下面的命令。
 
 ```sh
-sha256sum --ignore-missing -c forestnode-0.4.1-SHA256SUMS
+sha256sum --ignore-missing -c forestnode-0.4.2-rc.2-SHA256SUMS
 ```
 
-[下载指定版本的文件](https://github.com/jiasu9527/forestnode-downloads/releases/tag/v0.4.1)
+[下载指定版本的文件](https://github.com/jiasu9527/forestnode-downloads/releases/tag/v0.4.2-rc.2)
 
 ## 许可证和对应版本源码
 
-Forestnode 使用 Mozilla Public License 2.0。收到可执行文件的用户可以通过本仓库的 Issues 免费索取与所收版本对应的 MPL-2.0 源码。请提供版本号（例如 `v0.4.1`），维护者会提供该版本对应源码的获取方式。请勿提交节点密钥或服务器登录信息。第三方依赖的许可证和声明随压缩包提供。
+Forestnode 使用 Mozilla Public License 2.0。收到可执行文件的用户可以通过本仓库的 Issues 免费索取与所收版本对应的 MPL-2.0 源码。请提供版本号（例如 `v0.4.2-rc.2`），维护者会提供该版本对应源码的获取方式。请勿提交节点密钥或服务器登录信息。第三方依赖的许可证和声明随压缩包提供。
 
 [提交源码请求](https://github.com/jiasu9527/forestnode-downloads/issues/new) · [MPL-2.0](https://www.mozilla.org/MPL/2.0/)
