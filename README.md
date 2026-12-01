@@ -1,6 +1,6 @@
 # Forestnode 节点程序下载
 
-Forestnode 是兼容 UniProxy 面板的 Rust 节点服务端。本仓库提供 Linux amd64 和 arm64 节点程序、安装脚本和 SHA-256 校验清单。当前稳定版是 v0.4.1，支持 AnyTLS 空会话热重载的候选版是 v0.4.2-rc.2。
+Forestnode 是兼容 UniProxy 面板的 Rust 节点服务端。本仓库提供 Linux amd64 和 arm64 节点程序、安装脚本和 SHA-256 校验清单。当前稳定版是 v0.4.1，候选版 v0.4.2-rc.4 改进了 AnyTLS 并发下载时的缓冲处理，并增加业务流队列超时统计。
 
 ## 一键安装和升级
 
@@ -12,10 +12,10 @@ Forestnode 是兼容 UniProxy 面板的 Rust 节点服务端。本仓库提供 L
 curl -fsSL --retry 3 https://raw.githubusercontent.com/jiasu9527/forestnode-downloads/v0.4.1/install.sh -o forestnode-install.sh && bash forestnode-install.sh --version v0.4.1
 ```
 
-**候选版 v0.4.2-rc.2**
+**候选版 v0.4.2-rc.4**
 
 ```sh
-curl -fsSL --retry 3 https://raw.githubusercontent.com/jiasu9527/forestnode-downloads/v0.4.2-rc.2/install.sh -o forestnode-install.sh && bash forestnode-install.sh --version v0.4.2-rc.2
+curl -fsSL --retry 3 https://raw.githubusercontent.com/jiasu9527/forestnode-downloads/v0.4.2-rc.4/install.sh -o forestnode-install.sh && bash forestnode-install.sh --version v0.4.2-rc.4
 ```
 
 面板模板可保留原有的 `--api-host`、`--node-id`、`--api-key` 参数，或使用 `FORESTNODE_API_KEY` 环境变量。原模板若使用 `script/install.sh`，本仓库同一版本标签也提供该入口。
