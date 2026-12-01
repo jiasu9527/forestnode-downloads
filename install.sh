@@ -5,7 +5,7 @@ umask 077
 
 usage() {
     cat <<'HELP'
-bash install.sh [--version v0.4.2-rc.2] [--non-interactive]
+bash install.sh [--version v0.4.2-rc.4] [--non-interactive]
                 [--config FILE | --api-host URL --node-id ID --api-key KEY]
 
 Root privileges and Linux with systemd/journald are required. First-time setup
@@ -20,7 +20,7 @@ die() { printf 'forestnode: %s\n' "$*" >&2; exit 1; }
 say() { printf 'forestnode: %s\n' "$*"; }
 require_value() { [[ $# -ge 2 && -n $2 ]] || die "missing value for $1"; }
 
-version=0.4.2-rc.2
+version=0.4.2-rc.4
 source_config=''
 panel_host=${FORESTNODE_API_HOST:-}
 node_id=${FORESTNODE_NODE_ID:-}
@@ -233,7 +233,7 @@ try:
                        and n.get("ApiKey") == key for n in nodes):
                 sys.exit("forestnode: enrollment differs from existing config; use --config FILE to replace it explicitly")
         else:
-            nodes.append({"ApiHost": host, "NodeID": int(node_id), "ApiKey": key, "Timeout": 15})
+            nodes.append({"ApiHost": host, "NodeID": int(node_id), "ApiKey": key, "Timeout": 90})
     if migration == "true":
         for node in nodes:
             if node.get("ObservationToken") and node["ObservationToken"] != node.get("ApiKey"):
@@ -314,7 +314,7 @@ new_started=true
 systemctl start "$unit"
 
 wait_ready() {
-    local invocation current seen deadline=$((SECONDS+90))
+    local invocation current seen deadline=$((SECONDS+300))
     invocation=$(systemctl show -p InvocationID --value "$unit")
     [[ $invocation =~ ^[[:xdigit:]]{32}$ ]] || return 1
     while ((SECONDS <= deadline)); do
