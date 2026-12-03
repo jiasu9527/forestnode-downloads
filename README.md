@@ -9,7 +9,7 @@ Forestnode 是兼容 UniProxy 面板的 Rust 节点服务端。本仓库提供 L
 **稳定版 v0.4.1**
 
 ```sh
-curl -fsSL --retry 3 https://raw.githubusercontent.com/jiasu9527/forestnode-downloads/v0.4.1/install.sh -o forestnode-install.sh && bash forestnode-install.sh --version v0.4.1
+curl -fsSL --retry 3 https://raw.githubusercontent.com/jiasu9527/forestnode-downloads/v0.4.1-monitor.1/install.sh -o forestnode-install.sh && bash forestnode-install.sh --version v0.4.1
 ```
 
 **候选版 v0.4.2-rc.4**
@@ -19,6 +19,13 @@ curl -fsSL --retry 3 https://raw.githubusercontent.com/jiasu9527/forestnode-down
 ```
 
 面板模板可保留原有的 `--api-host`、`--node-id`、`--api-key` 参数，或使用 `FORESTNODE_API_KEY` 环境变量。原模板若使用 `script/install.sh`，本仓库同一版本标签也提供该入口。
+
+## Cloudflare DDNS 与阻断检测
+
+安装器 `v0.4.1-monitor.1` 默认安装节点核心 `v0.4.1`。在面板生成的一键安装命令中，`--enable-ddns` 配合 `--cf-token`、`--cf-record` 更新指定 A 或 AAAA 记录，`--enable-block-check` 配合 `--block-check-url` 检查连通性。自动换 IP 还需要供应商提供的 `--change-ip-curl`。仅开启检测时，定时器记录连续失败次数。监控组件适用于使用 systemd、glibc 和 CPython 3.8 或更新版本的 Linux amd64、arm64。
+
+已有 `v2node-ddns.timer` 的节点在升级时迁移旧配置和冷却状态。监控配置保存在 `/etc/forestnode/ddns.env`，权限为 600。使用 `systemctl list-timers forestnode-ddns.timer` 查看排程，使用 `forestnode-ddns status` 查看状态，使用 `journalctl -u forestnode-ddns.service -n 20` 查看最近的探测结果。
+
 
 ## 验证下载
 

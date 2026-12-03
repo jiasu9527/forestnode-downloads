@@ -8,6 +8,10 @@ usage() {
 bash install.sh [--version v0.4.1] [--non-interactive]
                 [--config FILE | --api-host URL --node-id ID --api-key KEY]
 
+Optional monitoring: --enable-ddns --cf-record NAME --cf-token TOKEN
+or --enable-block-check [--block-check-url URL] [--block-check-threshold N]
+[--change-ip-curl COMMAND]. An active legacy v2node DDNS timer migrates
+automatically. Use --migrate-existing for a manual migration.
 Root privileges and Linux with systemd/journald are required. First-time setup
 prompts at the terminal. Credentials can also come from FORESTNODE_API_HOST,
 FORESTNODE_NODE_ID and FORESTNODE_API_KEY. A repeat installation reuses the
@@ -26,6 +30,7 @@ panel_host=${FORESTNODE_API_HOST:-}
 node_id=${FORESTNODE_NODE_ID:-}
 api_key=${FORESTNODE_API_KEY:-}
 unset FORESTNODE_API_KEY
+monitor_args=()
 interactive=true
 while (($#)); do
     case "$1" in
@@ -34,13 +39,16 @@ while (($#)); do
         --api-host) require_value "$@"; panel_host=$2; shift 2 ;;
         --node-id) require_value "$@"; node_id=$2; shift 2 ;;
         --api-key) require_value "$@"; api_key=$2; shift 2 ;;
+        --enable-ddns|--enable-block-check|--migrate-existing) monitor_args+=("$1"); shift ;;
+        --cf-token|--cf-zone-id|--cf-record|--cf-record-type|--cf-ttl|--cf-proxied|--ddns-interval|--block-check-url|--block-check-keyword|--block-check-timeout|--block-check-threshold|--change-ip-curl|--change-ip-wait|--change-ip-cooldown)
+            require_value "$@"; monitor_args+=("$1" "$2"); shift 2 ;;
         --non-interactive) interactive=false; shift ;;
         -h|--help) usage; exit 0 ;;
         v[0-9]*|[0-9]*) version=${1#v}; shift ;;
         *) die 'unknown option; see --help' ;;
     esac
 done
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'invalid release version'
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]] || die 'invalid release version'
 [[ $EUID == 0 ]] || die 'run the installer as root'
 [[ $(uname -s) == Linux && -d /run/systemd/system ]] || die 'this installer requires booted Linux with systemd'
 case "$(uname -m)" in
@@ -186,6 +194,30 @@ fetch() {
         *) die 'release directory must be HTTPS, an absolute local directory, or loopback HTTP' ;;
     esac
 }
+# The monitor is independent of the proxy release and has its own pinned digest.
+monitor_asset=forestnode-monitor-0.4.1-monitor.1.tar.gz
+monitor_digest=050cc695e4b987555df35cd6eceae4eef2b763e44ffa5c179ca50fb53b463027
+if systemctl is-enabled --quiet v2node-ddns.timer 2>/dev/null || systemctl is-active --quiet v2node-ddns.timer ||
+    { command -v crontab >/dev/null && crontab -l 2>/dev/null | grep -Eq '^[^#]* /usr/local/v2node/v2node-ddns run'; }; then
+    monitor_args+=(--migrate-existing)
+fi
+if (( ${#monitor_args[@]} )); then
+    proxy_base=$base
+    base=${FORESTNODE_MONITOR_RELEASE_BASE:-https://github.com/jiasu9527/forestnode-downloads/releases/download/v0.4.1-monitor.1}
+    fetch "$monitor_asset"
+    base=$proxy_base
+    (cd -- "$scratch" && printf '%s  %s\n' "$monitor_digest" "$monitor_asset" | sha256sum -c -)
+    mkdir "$scratch/monitor"
+    for member in install-monitor.sh forestnode-monitor.py; do
+        tar -xzOf "$scratch/$monitor_asset" "script/$member" >"$scratch/monitor/$member"
+    done
+    bash "$scratch/monitor/install-monitor.sh" --validate-only "${monitor_args[@]}"
+fi
+install_monitor() {
+    if (( ${#monitor_args[@]} )); then
+        bash "$scratch/monitor/install-monitor.sh" "${monitor_args[@]}"
+    fi
+}
 stem=forestnode-$version
 asset=$stem-linux-$arch.tar.gz
 say "verifying Forestnode $version for Linux $arch"
@@ -301,6 +333,7 @@ if $forest_active && ! $legacy_active && ! $migrate &&
     cmp -s "$candidate" "$config" && [[ $(stat -Lc '%a:%u' "$config") == 600:0 &&
     $(stat -Lc '%a:%u' "$binary") == 755:0 && $(stat -Lc '%a:%u' "$unit_file") == 644:0 ]]; then
     changes=false
+    install_monitor
     say "Forestnode $version is already installed, enabled and running"
     exit 0
 fi
@@ -340,5 +373,6 @@ if $migrate && [[ $legacy_enabled == enabled || $legacy_enabled == enabled-runti
     legacy_enabled_changed=true
     if [[ $legacy_enabled == enabled-runtime ]]; then systemctl disable --runtime "$legacy_unit"; else systemctl disable "$legacy_unit"; fi
 fi
+install_monitor
 changes=false
 say "Forestnode $version is running with $node_count node(s). Logs: journalctl -u forestnode -f"
