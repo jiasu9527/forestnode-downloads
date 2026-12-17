@@ -5,7 +5,7 @@ umask 077
 
 usage() {
     cat <<'HELP'
-bash install.sh [--version v0.4.1] [--non-interactive]
+bash install.sh [--version v0.4.2-rc.5] [--non-interactive]
                 [--config FILE | --api-host URL --node-id ID --api-key KEY]
 
 Optional monitoring: --enable-ddns --cf-record NAME --cf-token TOKEN
@@ -24,7 +24,7 @@ die() { printf 'forestnode: %s\n' "$*" >&2; exit 1; }
 say() { printf 'forestnode: %s\n' "$*"; }
 require_value() { [[ $# -ge 2 && -n $2 ]] || die "missing value for $1"; }
 
-version=0.4.1
+version=0.4.2-rc.5
 source_config=''
 panel_host=${FORESTNODE_API_HOST:-}
 node_id=${FORESTNODE_NODE_ID:-}
